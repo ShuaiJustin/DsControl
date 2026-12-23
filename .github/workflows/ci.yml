@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  DOTNET_VERSION: '8.0.x'
-
 jobs:
   verify:
     runs-on: windows-latest
@@ -23,7 +20,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Restore locked dependencies
         run: dotnet restore DsControl.sln -p:Configuration=Release --locked-mode

@@ -29,7 +29,7 @@ Windows 门禁控制中心：通过 HTTPS ISAPI 与海康门禁终端交互，�
 
 ## 构建与测试
 
-在 Windows、.NET 8 SDK 和 WiX Toolset SDK 可用的环境中运行：
+在 Windows x64 上安装 `global.json` 指定的 .NET 8 SDK（8.0.419），使用锁定还原获取匹配的构建依赖。升级 SDK 时需同步核对两个单文件项目的 ILLink 锁定版本。
 
 ```powershell
 dotnet restore DsControl.sln -p:Configuration=Release --locked-mode
