@@ -1,0 +1,143 @@
+<UserControl x:Class="DsControl.Desktop.Views.AlertCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="14" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Border Background="White" Padding="24,18">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="告警中心" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="{Binding UnacknowledgedCount, StringFormat=未确认：{0}}" Style="{StaticResource BodyTextStyle}" Margin="0,5,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal"><iconPacks:PackIconLucide Kind="RefreshCw" Width="15" Height="15" Margin="0,0,7,0" /><TextBlock Text="刷新" /></StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" Padding="24,16">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid Background="{StaticResource WorkspaceBrush}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /><ColumnDefinition Width="96" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="级别" Margin="12,0" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="1" Text="告警详情" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="2" Text="最后发生" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="3" Text="操作" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Alerts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid MinHeight="82">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /><ColumnDefinition Width="96" /></Grid.ColumnDefinitions>
+                                    <TextBlock Margin="12,0" Text="{Binding SeverityText}" FontWeight="SemiBold" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Severity}" Value="Critical"><Setter Property="Foreground" Value="{StaticResource AccentRedBrush}" /></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Severity}" Value="Warning"><Setter Property="Foreground" Value="{StaticResource WarningBrush}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,8,12,8">
+                                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                            <TextBlock Text="{Binding Code}" Foreground="{StaticResource TextMutedBrush}" FontFamily="Consolas" />
+                                            <TextBlock Text="  设备：" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{Binding DeviceId, TargetNullValue=-}" Foreground="{StaticResource TextMutedBrush}" FontFamily="Consolas" />
+                                            <TextBlock Text="  计划：" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{Binding ScheduleId, TargetNullValue=-}" Foreground="{StaticResource TextMutedBrush}" FontFamily="Consolas" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding LastSeenAtText}" />
+                                        <TextBlock Margin="0,5,0,0" Foreground="{StaticResource TextMutedBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="已确认" />
+                                                    <Style.Triggers><DataTrigger Binding="{Binding AcknowledgedAt}" Value="{x:Null}"><Setter Property="Text" Value="未确认" /></DataTrigger></Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Button Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Width="36" Padding="0" Margin="0,0,6,0"
+                                                ToolTip="打开关联计划" AutomationProperties.Name="打开关联计划">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Setter Property="IsEnabled" Value="False" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasSchedule}" Value="True">
+                                                            <Setter Property="IsEnabled" Value="True" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <iconPacks:PackIconLucide Kind="ExternalLink" Width="15" Height="15" />
+                                        </Button>
+                                        <Button Command="{Binding DataContext.AcknowledgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Width="36" Padding="0" ToolTip="确认告警" AutomationProperties.Name="确认告警">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                    <Setter Property="IsEnabled" Value="False" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding AcknowledgedAt}" Value="{x:Null}"><Setter Property="IsEnabled" Value="True" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <iconPacks:PackIconLucide Kind="Check" Width="15" Height="15" Foreground="{StaticResource SuccessGreenBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                    <Border Grid.ColumnSpan="4" Height="1" VerticalAlignment="Bottom" Background="{StaticResource BorderBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="AlertLoadingState" Grid.Row="1" Text="正在加载活动告警..."
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock x:Name="AlertEmptyState" Grid.Row="1" Text="无活动告警"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextMutedBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsBusy}" Value="False" />
+                                        <Condition Binding="{Binding Alerts.Count}" Value="0" />
+                                        <Condition Binding="{Binding ErrorMessage}" Value="" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}" Foreground="{StaticResource AccentRedBrush}"
+                           Margin="0,12,0,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

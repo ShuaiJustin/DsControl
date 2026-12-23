@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore locked dependencies
+        run: dotnet restore DsControl.sln -p:Configuration=Release --locked-mode
+
+      - name: Build release
+        run: dotnet build DsControl.sln -c Release --no-restore -warnaserror
+
+      - name: Run tests
+        run: dotnet test DsControl.sln -c Release --no-build --no-restore --logger "console;verbosity=minimal"
+
+      - name: Check whitespace errors
+        shell: bash
+        run: git diff --check

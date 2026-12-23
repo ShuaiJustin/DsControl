@@ -1,0 +1,11 @@
+.superpowers/
+.worktrees/
+.vs/
+**/bin/
+**/obj/
+TestResults/
+*.user
+artifacts/*
+!artifacts/release-evidence/
+artifacts/release-evidence/*
+!artifacts/release-evidence/.gitkeep

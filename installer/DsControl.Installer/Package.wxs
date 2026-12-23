@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <?ifndef PublishRoot?>
+  <?define PublishRoot = "../../artifacts/publish" ?>
+  <?endif?>
+
+  <Package Codepage="65001"
+           Name="DsControl 门禁控制中心"
+           Language="2052"
+           Manufacturer="DsControl"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="B8E6F4A2-9C1D-4E5F-8A7B-2D3C4E5F6A7B"
+           Scope="perMachine">
+    <SummaryInformation Description="DsControl Windows desktop and service installer" />
+    <Icon Id="ProductIcon.ico" SourceFile="Assets\DsControl.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon.ico" />
+    <MajorUpgrade DowngradeErrorMessage="已安装更高版本的 DsControl，无法降级安装。"
+                  Schedule="afterInstallInitialize" />
+    <!-- The single-file publishers compress individual assemblies. Keep unchanged bytes reusable by delta updates. -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+
+    <Feature Id="ProductFeature" Title="DsControl" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentGroupRef Id="ShortcutComponents" />
+      <ComponentGroupRef Id="DataFolderComponents" />
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="DsControl">
+        <Directory Id="DocsFolder" Name="docs" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="ProgramDataDsControl" Name="DsControl">
+        <Directory Id="DataFolder" Name="data" />
+        <Directory Id="BackupFolder" Name="backups" />
+        <Directory Id="LogFolder" Name="logs" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="DsControl" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="DesktopExe" Guid="*">
+        <File Id="DesktopExeFile"
+              Source="$(var.PublishRoot)/desktop/DsControl.Desktop.exe"
+              KeyPath="yes"
+              Checksum="yes" />
+      </Component>
+
+      <Component Id="ServiceExe" Guid="*">
+        <File Id="ServiceExeFile"
+              Source="$(var.PublishRoot)/service/DsControl.Service.exe"
+              KeyPath="yes"
+              Checksum="yes" />
+        <ServiceInstall Id="DsControlServiceInstall"
+                        Name="DsControl Service"
+                        DisplayName="DsControl Service"
+                        Description="Local DsControl access-control service"
+                        Type="ownProcess"
+                        Start="auto"
+                        Account="NT AUTHORITY\LocalService"
+                        ErrorControl="normal"
+                        Vital="yes">
+          <util:ServiceConfig FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="none"
+                              RestartServiceDelayInSeconds="60"
+                              ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <RegistryValue Root="HKLM"
+                       Key="SYSTEM\CurrentControlSet\Services\DsControl Service"
+                       Name="DelayedAutostart"
+                       Type="integer"
+                       Value="1" />
+        <ServiceControl Id="DsControlServiceControl"
+                        Name="DsControl Service"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+      </Component>
+
+      <Component Id="BackupGuide" Guid="*" Directory="DocsFolder">
+        <File Id="BackupGuideFile"
+              Source="../../docs/user/备份恢复.md"
+              Name="备份恢复.md"
+              KeyPath="yes" />
+      </Component>
+
+      <Component Id="QuickStartDoc" Guid="*" Directory="DocsFolder">
+        <File Id="QuickStartDocFile"
+              Source="../../docs/user/quick-start.md"
+              Name="快速开始.md"
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="ShortcutComponents">
+      <Component Id="StartMenuShortcut"
+                 Directory="ApplicationProgramsFolder"
+                 Guid="A11A11A1-1111-4111-8111-111111111111">
+        <Shortcut Id="StartMenuDesktopShortcut"
+                  Name="DsControl 门禁控制中心"
+                  Description="DsControl desktop client"
+                  Target="[INSTALLFOLDER]DsControl.Desktop.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="ProductIcon.ico" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\DsControl"
+                       Name="StartMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcut"
+                 Directory="DesktopFolder"
+                 Guid="B22B22B2-2222-4222-8222-222222222222">
+        <Shortcut Id="DesktopDesktopShortcut"
+                  Name="DsControl 门禁控制中心"
+                  Description="DsControl desktop client"
+                  Target="[INSTALLFOLDER]DsControl.Desktop.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="ProductIcon.ico" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\DsControl"
+                       Name="DesktopShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="DataFolderComponents">
+      <Component Id="ProgramDataRoot"
+                 Directory="ProgramDataDsControl"
+                 Guid="C33C33C3-3333-4333-8333-333333333333"
+                 KeyPath="yes">
+        <CreateFolder>
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+          <util:PermissionEx User="LOCAL SERVICE" GenericAll="yes" />
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+
+      <Component Id="ProgramDataData"
+                 Directory="DataFolder"
+                 Guid="D44D44D4-4444-4444-8444-444444444444"
+                 KeyPath="yes">
+        <CreateFolder>
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+          <util:PermissionEx User="LOCAL SERVICE" GenericAll="yes" />
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+
+      <Component Id="ProgramDataBackups"
+                 Directory="BackupFolder"
+                 Guid="E55E55E5-5555-4555-8555-555555555555"
+                 KeyPath="yes">
+        <CreateFolder>
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+          <util:PermissionEx User="LOCAL SERVICE" GenericAll="yes" />
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+
+      <Component Id="ProgramDataLogs"
+                 Directory="LogFolder"
+                 Guid="F66F66F6-6666-4666-8666-666666666666"
+                 KeyPath="yes">
+        <CreateFolder>
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+          <util:PermissionEx User="LOCAL SERVICE" GenericAll="yes" />
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

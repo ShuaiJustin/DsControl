@@ -1,0 +1,242 @@
+<Window x:Class="DsControl.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:vm="clr-namespace:DsControl.Desktop.ViewModels"
+        Title="门禁控制中心" Width="1280" Height="720" MinWidth="1080" MinHeight="640"
+        Background="{StaticResource WorkspaceBrush}" FontFamily="Microsoft YaHei UI"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="False"
+        Icon="/DsControl.Desktop;component/Assets/DsControl.ico"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <Grid Background="{StaticResource WorkspaceBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="38" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="80" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Row="0" Grid.ColumnSpan="2" Background="{StaticResource TopBarBrush}"
+                MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Margin="22,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="28" Height="28" Background="{StaticResource AccentRedBrush}" CornerRadius="3">
+                        <iconPacks:PackIconLucide Kind="ShieldCheck" Width="18" Height="18" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="门禁控制中心" Foreground="White" FontSize="18" FontWeight="SemiBold"
+                               Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ApplicationVersionLabel" Text="{Binding ApplicationVersionText}"
+                               Foreground="White" Opacity="0.75" FontSize="12" Margin="12,0,0,0"
+                               VerticalAlignment="Center" ToolTip="客户端版本"
+                               AutomationProperties.Name="{Binding ApplicationVersionText, StringFormat='客户端版本 {0}'}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="UpdateButton" Style="{StaticResource TopBarButtonStyle}" Content="检查更新"
+                            AutomationProperties.Name="检查更新" Click="Update_Click"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding ShowShellChrome, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button x:Name="BackupButton" Style="{StaticResource TopBarButtonStyle}" Content="备份与恢复"
+                            Click="Backup_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <Button Style="{StaticResource TopBarButtonStyle}" Command="{Binding LogoutCommand}"
+                        Margin="0,0,10,0" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        AutomationProperties.Name="退出登录">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconLucide Kind="LogOut" Width="16" Height="16" Margin="0,0,7,0" />
+                            <TextBlock Text="退出登录" />
+                        </StackPanel>
+                    </Button>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="MinimizeButton" Style="{StaticResource WindowControlButtonStyle}"
+                            Click="Minimize_Click" ToolTip="最小化"
+                            AutomationProperties.Name="最小化"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <iconPacks:PackIconLucide Kind="Minus" Width="16" Height="16" />
+                    </Button>
+                    <Button x:Name="MaximizeButton" Style="{StaticResource WindowControlButtonStyle}"
+                            Click="Maximize_Click" ToolTip="最大化或还原"
+                            AutomationProperties.Name="最大化或还原"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <iconPacks:PackIconLucide Kind="Square" Width="14" Height="14" />
+                    </Button>
+                    <Button x:Name="CloseButton" Style="{StaticResource WindowCloseButtonStyle}"
+                            Click="Close_Click" ToolTip="关闭"
+                            AutomationProperties.Name="关闭"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <iconPacks:PackIconLucide Kind="X" Width="17" Height="17" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SideBarBrush}">
+            <StackPanel Visibility="{Binding ShowShellChrome, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Button Command="{Binding ShowOverviewCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SideNavButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOverviewSelected}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel><iconPacks:PackIconLucide Kind="LayoutDashboard" Width="22" Height="22" HorizontalAlignment="Center" />
+                        <TextBlock Text="概览" Margin="0,5,0,0" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button Command="{Binding ShowDeviceConfigurationCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SideNavButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDeviceConfigurationSelected}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel><iconPacks:PackIconLucide Kind="Settings" Width="22" Height="22" HorizontalAlignment="Center" />
+                        <TextBlock Text="设备配置" Margin="0,5,0,0" HorizontalAlignment="Center" /></StackPanel>
+                </Button>
+                <Button Command="{Binding ShowSchedulesCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SideNavButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSchedulesSelected}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <iconPacks:PackIconLucide Kind="CalendarClock" Width="22" Height="22" HorizontalAlignment="Center" />
+                        <TextBlock Text="定时计划" Margin="0,5,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowOperationHistoryCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SideNavButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOperationHistorySelected}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <iconPacks:PackIconLucide Kind="History" Width="22" Height="22" HorizontalAlignment="Center" />
+                        <TextBlock Text="操作记录" Margin="0,5,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowAlertsCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SideNavButtonStyle}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAlertsSelected}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource AccentRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel>
+                        <iconPacks:PackIconLucide Kind="Bell" Width="22" Height="22" HorizontalAlignment="Center" />
+                        <TextBlock Text="告警" Margin="0,5,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <ContentControl Grid.Row="1" Grid.Column="1">
+            <ContentControl.Style>
+                <Style TargetType="ContentControl">
+                    <Setter Property="Content" Value="{Binding CurrentViewModel}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:ShellPage.ServiceUnavailable}">
+                            <Setter Property="Content" Value="{Binding}" />
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <Grid Background="{StaticResource WorkspaceBrush}">
+                                            <Border Background="White" VerticalAlignment="Center" Padding="48,42" Margin="140,40">
+                                                <StackPanel MaxWidth="560">
+                                                    <iconPacks:PackIconLucide Kind="WifiOff" Width="42" Height="42"
+                                                                                  Foreground="{StaticResource AccentRedBrush}" />
+                                                    <TextBlock Text="本机服务不可用" Style="{StaticResource PageTitleStyle}" Margin="0,18,0,8" />
+                                                    <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource BodyTextStyle}" TextWrapping="Wrap" />
+                                                    <Button Content="重试连接" Command="{Binding RetryCommand}" Style="{StaticResource PrimaryButtonStyle}"
+                                                            Width="120" HorizontalAlignment="Left" Margin="0,24,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+
+        <ProgressBar x:Name="NavigationProgressBar"
+                     Grid.Row="1" Grid.Column="1"
+                     Height="3" VerticalAlignment="Top"
+                     Panel.ZIndex="10"
+                     IsIndeterminate="True"
+                     AutomationProperties.Name="页面正在加载"
+                     AutomationProperties.LiveSetting="Polite">
+            <ProgressBar.Style>
+                <Style TargetType="ProgressBar">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CurrentViewModel.IsBusy}" Value="True">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ProgressBar.Style>
+        </ProgressBar>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="18,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding ServiceStatusText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                <TextBlock Grid.Column="2" Text="{Binding DeviceStatusText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                <TextBlock Grid.Column="4" Text="{Binding ScheduleStatusText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+                <TextBlock Grid.Column="6" Text="{Binding AlertStatusText}" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource AccentRedBrush}" />
+                            <Style.Triggers><DataTrigger Binding="{Binding ActiveAlertCount}" Value="0"><Setter Property="Foreground" Value="{StaticResource SuccessGreenBrush}" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Column="8" Text="{Binding LastRefreshText}" VerticalAlignment="Center" Foreground="{StaticResource TextMutedBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

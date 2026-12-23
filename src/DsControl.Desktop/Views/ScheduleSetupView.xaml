@@ -1,0 +1,50 @@
+<UserControl x:Class="DsControl.Desktop.Views.ScheduleSetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Background="White" Padding="24,18">
+                <StackPanel>
+                    <TextBlock Text="定时计划" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="按星期设置门禁状态，并维护节假日例外。"
+                               Style="{StaticResource BodyTextStyle}" Margin="0,5,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="ScheduleSetupPanel" Grid.Row="2" Background="White" Padding="30,28">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="54" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <iconPacks:PackIconLucide Kind="CalendarClock" Width="34" Height="34"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" MaxWidth="680" HorizontalAlignment="Left">
+                        <TextBlock Text="配置设备后管理定时计划"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="当前尚未配置门禁设备。完成设备配置后，可以新增按星期执行的常开或常闭计划，并选择由设备或本机执行。"
+                                   Style="{StaticResource BodyTextStyle}" Margin="0,7,0,0"
+                                   TextWrapping="Wrap" />
+                        <Button x:Name="ScheduleSetupConfigureButton"
+                                Command="{Binding ConfigureDeviceCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="38" MinWidth="118" HorizontalAlignment="Left" Margin="0,18,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconLucide Kind="Settings" Width="16" Height="16" Margin="0,0,7,0" />
+                                <TextBlock Text="配置设备" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

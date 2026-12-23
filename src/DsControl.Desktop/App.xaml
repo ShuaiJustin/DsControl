@@ -1,0 +1,23 @@
+<Application x:Class="DsControl.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DsControl.Desktop.ViewModels"
+             xmlns:views="clr-namespace:DsControl.Desktop.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Colors.xaml" />
+                <ResourceDictionary Source="Theme/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+            <DataTemplate DataType="{x:Type vm:LoginViewModel}"><views:LoginView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><views:OverviewView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DeviceConfigurationViewModel}"><views:DeviceConfigurationView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScheduleSetupViewModel}"><views:ScheduleSetupView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScheduleListViewModel}"><views:ScheduleListView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScheduleEditorViewModel}"><views:ScheduleEditorView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OperationHistoryViewModel}"><views:OperationHistoryView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AlertCenterViewModel}"><views:AlertCenterView /></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
